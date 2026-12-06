@@ -4,6 +4,7 @@
 > conçu avec **HTML, CSS et JavaScript natifs** — aucune bibliothèque externe,
 > aucun build, aucun framework. Il suffit d'ouvrir `index.html` dans un navigateur.
 
+https://dho-dev.github.io/Fanantenana-portfolio/
 ---
 
 ## ✨ Fonctionnalités
