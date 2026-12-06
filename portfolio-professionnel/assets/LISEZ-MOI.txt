@@ -1,9 +1,0 @@
-Placez ici vos fichiers personnels :
-- cv.pdf        : votre CV (le bouton "Télécharger mon CV" pointe vers ce fichier)
-- photo.jpg     : votre photo (remplacez le bloc .about-photo dans index.html par <img src="assets/photo.jpg" alt="Ma photo">)
-- autres images de vos projets si besoin
-
-Astuce : pour utiliser une vraie photo dans la section Accueil,
-remplacez <div class="avatar">AM</div> par
-<img src="assets/photo.jpg" alt="Photo de profil" class="avatar-img">
-et ajoutez la classe .avatar-img dans css/style.css.
