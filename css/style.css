@@ -1,10 +1,15 @@
 /* ============================================================
    PORTFOLIO PROFESSIONNEL — Feuille de style (css/style.css)
    ------------------------------------------------------------
-   COMMENT PERSONNALISER ?
-   - Couleurs : modifiez les variables dans :root ci-dessous.
-   - Police : changez la variable --font.
-   Le reste du fichier est organisé en sections commentées.
+   VERSION 100 % CSS — AUCUN JAVASCRIPT.
+   Comment les interactions fonctionnent sans JS :
+   - Menu mobile ......... lien #menu + :target / :has(:target)
+   - Thème clair/sombre .. case #themeToggle + :has()
+   - Filtres de projets .. boutons radio #filter-* + :has()
+   - Lien de nav actif ... section :target + :has()
+   - Barres de compétences : variable --level par carte
+   - Apparition au scroll . animation-timeline: view() (CSS pur)
+   Pour personnaliser : couleurs dans :root, police dans --font.
    ============================================================ */
 
 /* ---------- 1. VARIABLES & THÈMES ---------- */
@@ -28,8 +33,9 @@
   --transition: 0.3s ease;
 }
 
-/* Thème clair (activé par le bouton, stocké en localStorage) */
-[data-theme="light"] {
+/* Thème clair : appliqué par CSS pur grâce à :has()
+   (activé quand la case #themeToggle est cochée) */
+html:has(#themeToggle:checked) {
   --bg: #f6f7fb;
   --bg-alt: #ffffff;
   --card-bg: #ffffff;
@@ -55,11 +61,21 @@ body {
 img { max-width: 100%; display: block; }
 a { color: inherit; text-decoration: none; }
 ul { list-style: none; }
-button { font-family: inherit; cursor: pointer; }
+button, .filter-btn, .icon-btn { font-family: inherit; cursor: pointer; }
 
 .container { width: min(1140px, 92%); margin: 0 auto; }
 
 ::selection { background: var(--primary); color: #fff; }
+
+/* Masquer visuellement tout en gardant accessible
+   (cases à cocher / radios qui pilotent les interactions CSS) */
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  clip-path: inset(50%);
+  overflow: hidden; white-space: nowrap;
+}
 
 /* ---------- 3. HEADER / NAVIGATION ---------- */
 .header {
@@ -71,7 +87,6 @@ button { font-family: inherit; cursor: pointer; }
   z-index: 100;
   transition: var(--transition);
 }
-.header.scrolled { border-bottom-color: var(--border); box-shadow: var(--shadow); }
 
 .nav { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 
@@ -84,34 +99,65 @@ button { font-family: inherit; cursor: pointer; }
   content: ""; position: absolute; left: 0; bottom: 0;
   width: 0; height: 2px; background: var(--gradient); transition: var(--transition);
 }
-.nav-link:hover, .nav-link.active { color: var(--text); }
-.nav-link:hover::after, .nav-link.active::after { width: 100%; }
+.nav-link:hover, .nav-link:focus-visible { color: var(--text); }
+.nav-link:hover::after, .nav-link:focus-visible::after { width: 100%; }
+
+/* Lien de navigation actif SANS JavaScript :
+   quand une section est la cible du clic (:target), son lien se souligne.
+   Le sélecteur :has() permet de relier la section ciblée au menu. */
+html:has(#accueil:target) .nav-links li:nth-child(1) .nav-link,
+html:has(#apropos:target) .nav-links li:nth-child(2) .nav-link,
+html:has(#competences:target) .nav-links li:nth-child(3) .nav-link,
+html:has(#projets:target) .nav-links li:nth-child(4) .nav-link,
+html:has(#parcours:target) .nav-links li:nth-child(5) .nav-link,
+html:has(#contact:target) .nav-links li:nth-child(6) .nav-link {
+  color: var(--text);
+}
+html:has(#accueil:target) .nav-links li:nth-child(1) .nav-link::after,
+html:has(#apropos:target) .nav-links li:nth-child(2) .nav-link::after,
+html:has(#competences:target) .nav-links li:nth-child(3) .nav-link::after,
+html:has(#projets:target) .nav-links li:nth-child(4) .nav-link::after,
+html:has(#parcours:target) .nav-links li:nth-child(5) .nav-link::after,
+html:has(#contact:target) .nav-links li:nth-child(6) .nav-link::after {
+  width: 100%;
+}
+
+/* État par défaut de la page (sans :target) : "Accueil" souligné */
+html:not(:has(main section:target)) .nav-links li:nth-child(1) .nav-link { color: var(--text); }
+html:not(:has(main section:target)) .nav-links li:nth-child(1) .nav-link::after { width: 100%; }
 
 .nav-actions { display: flex; align-items: center; gap: 0.6rem; }
 .icon-btn {
   width: 42px; height: 42px; border-radius: 50%;
   border: 1px solid var(--border); background: var(--card-bg); color: var(--text);
   display: grid; place-items: center; transition: var(--transition);
+  position: relative; cursor: pointer;
 }
-.icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+.icon-btn:hover, .icon-btn:focus-visible { border-color: var(--primary); color: var(--primary); }
+input:focus-visible + .icon-btn { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* Icônes soleil / lune selon le thème */
 .icon-sun { display: none; }
-[data-theme="light"] .icon-sun { display: block; }
-[data-theme="light"] .icon-moon { display: none; }
+html:has(#themeToggle:checked) .icon-sun { display: block; }
+html:has(#themeToggle:checked) .icon-moon { display: none; }
 
 /* Bouton burger (mobile) */
 .burger { display: none; flex-direction: column; justify-content: center; align-items: center; gap: 5px; }
-.burger span { width: 20px; height: 2px; background: var(--text); border-radius: 2px; transition: var(--transition); }
-.burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-.burger.open span:nth-child(2) { opacity: 0; }
-.burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.burger-bar { width: 20px; height: 2px; background: var(--text); border-radius: 2px; transition: var(--transition); display: block; }
+/* Quand le menu est ouvert (#menu ciblé), le burger devient une croix */
+html:has(#menu:target) .burger-bar:nth-child(2) { transform: translateY(7px) rotate(45deg); }
+html:has(#menu:target) .burger-bar:nth-child(3) { opacity: 0; }
+html:has(#menu:target) .burger-bar:nth-child(4) { transform: translateY(-7px) rotate(-45deg); }
+
+/* Lien "Fermer" uniquement dans le menu mobile */
+.menu-close-item { display: none; }
 
 /* ---------- 4. BOUTONS ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
   padding: 0.85rem 1.8rem; border-radius: 999px; font-weight: 600; font-size: 0.95rem;
   border: 2px solid transparent; transition: var(--transition);
+  cursor: pointer; font-family: inherit;
 }
 .btn-primary { background: var(--gradient); color: #fff; box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35); }
 .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(99, 102, 241, 0.45); }
@@ -196,11 +242,7 @@ button { font-family: inherit; cursor: pointer; }
 /* ---------- 7. À PROPOS ---------- */
 .about-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 3.5rem; align-items: center; }
 .about-visual { position: relative; }
-.about-photo {
-  aspect-ratio: 1; border-radius: 24px; background: var(--gradient);
-  display: grid; place-items: center; color: #fff; font-size: 5rem; font-weight: 800;
-  box-shadow: var(--shadow);
-}
+.about-visual img { aspect-ratio: 1; width: 100%; object-fit: cover; border-radius: 24px; box-shadow: var(--shadow); }
 .about-badge {
   position: absolute; bottom: -18px; right: -10px; background: var(--card-bg);
   border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.4rem;
@@ -220,19 +262,45 @@ button { font-family: inherit; cursor: pointer; }
 .skill-head h3 { font-size: 1.1rem; }
 .skill-percent { font-weight: 800; color: var(--primary); }
 .skill-bar { height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; margin-bottom: 0.8rem; }
-.skill-fill { height: 100%; width: 0; border-radius: 999px; background: var(--gradient); transition: width 1.2s ease; }
+/* La largeur vient de la variable --level de chaque carte
+   (ex. style="--level: 95" = 95 %), avec une animation de croissance */
+.skill-fill {
+  height: 100%; width: calc(var(--level, 0) * 1%);
+  border-radius: 999px; background: var(--gradient);
+  transform-origin: left;
+  animation: grow 1.2s ease both;
+}
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .skill-card p { color: var(--text-muted); font-size: 0.92rem; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 2.5rem; justify-content: center; color: var(--text-muted); }
 .tool { background: var(--card-bg); border: 1px solid var(--border); color: var(--text-muted); }
 
 /* ---------- 9. PROJETS ---------- */
-.filters { display: flex; justify-content: center; gap: 0.7rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+.filters {
+  display: flex; justify-content: center; gap: 0.7rem; flex-wrap: wrap;
+  margin: 0 auto 2.5rem; border: none; padding: 0;
+}
 .filter-btn {
   padding: 0.55rem 1.4rem; border-radius: 999px; border: 1px solid var(--border);
   background: var(--card-bg); color: var(--text-muted); font-weight: 600; transition: var(--transition);
+  display: inline-block; user-select: none; text-align: center;
 }
 .filter-btn:hover { border-color: var(--primary); color: var(--primary); }
-.filter-btn.active { background: var(--gradient); color: #fff; border-color: transparent; }
+
+/* Filtres SANS JavaScript : le radio coché colore son label…
+   (les radios #filter-* précèdent le fieldset et la grille dans le HTML) */
+#filter-all:checked ~ .filters label[for="filter-all"],
+#filter-web:checked ~ .filters label[for="filter-web"],
+#filter-app:checked ~ .filters label[for="filter-app"],
+#filter-ui:checked ~ .filters label[for="filter-ui"] {
+  background: var(--gradient); color: #fff; border-color: transparent;
+}
+/* …et masque les cartes qui ne correspondent pas à la catégorie cochée */
+#filter-web:checked ~ .projects-grid .project-card:not([data-category="web"]),
+#filter-app:checked ~ .projects-grid .project-card:not([data-category="app"]),
+#filter-ui:checked ~ .projects-grid .project-card:not([data-category="ui"]) {
+  display: none;
+}
 
 .projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
 .project-card {
@@ -240,7 +308,6 @@ button { font-family: inherit; cursor: pointer; }
   overflow: hidden; transition: var(--transition); display: flex; flex-direction: column;
 }
 .project-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); border-color: var(--primary); }
-.project-card.hidden { display: none; }
 .project-thumb {
   height: 180px; display: grid; place-items: center; color: #fff;
   font-weight: 700; font-size: 1.1rem; letter-spacing: 1px; text-transform: uppercase;
@@ -309,9 +376,22 @@ button { font-family: inherit; cursor: pointer; }
   transition: var(--transition); resize: vertical;
 }
 .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent); }
-.form-group input.invalid, .form-group textarea.invalid { border-color: var(--error); }
-.error-msg { color: var(--error); font-size: 0.82rem; margin-top: 0.3rem; min-height: 1em; }
-.form-success { margin-top: 1rem; padding: 1rem; border-radius: 10px; background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); font-weight: 600; text-align: center; }
+
+/* Validation 100 % CSS : un champ invalide devient rouge APRÈS interaction
+   (:user-invalid ne s'active pas avant que l'utilisateur ait saisi quelque chose) */
+.form-group input:user-invalid, .form-group textarea:user-invalid {
+  border-color: var(--error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 16%, transparent);
+}
+.form-group input:user-valid, .form-group textarea:user-valid {
+  border-color: var(--success);
+}
+
+.form-success {
+  margin-top: 1rem; padding: 1rem; border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--text-muted); font-size: 0.9rem; text-align: center;
+}
 
 /* ---------- 14. FOOTER ---------- */
 .footer { border-top: 1px solid var(--border); padding: 2.5rem 0; text-align: center; color: var(--text-muted); }
@@ -319,18 +399,32 @@ button { font-family: inherit; cursor: pointer; }
 .footer-note { font-size: 0.88rem; }
 
 /* ---------- 15. BOUTON RETOUR EN HAUT ---------- */
+/* Simple lien d'ancre : toujours disponible, aucune logique de scroll */
 .to-top {
   position: fixed; right: 1.4rem; bottom: 1.4rem; z-index: 90;
   width: 48px; height: 48px; border-radius: 50%; border: none;
   background: var(--gradient); color: #fff; font-size: 1.3rem; font-weight: 700;
-  box-shadow: var(--shadow); opacity: 0; pointer-events: none; transform: translateY(10px);
+  box-shadow: var(--shadow); display: grid; place-items: center;
   transition: var(--transition);
 }
-.to-top.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+.to-top:hover { transform: translateY(-3px); }
 
-/* ---------- 16. ANIMATIONS D'APPARITION (scroll) ---------- */
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
-.reveal.visible { opacity: 1; transform: translateY(0); }
+/* ---------- 16. ANIMATIONS D'APPARITION (SANS JavaScript) ---------- */
+/* Les navigateurs modernes animent l'apparition en fonction du défilement
+   grâce à animation-timeline: view() — zéro ligne de JavaScript.
+   Les autres navigateurs affichent simplement le contenu (opacity 1). */
+.reveal { opacity: 1; }
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+@keyframes reveal-in {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
 /* ---------- 17. RESPONSIVE ---------- */
 @media (max-width: 1024px) {
@@ -342,22 +436,27 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 @media (max-width: 768px) {
-  /* Menu mobile : panneau plein écran */
+  /* Menu mobile SANS JavaScript :
+     le burger pointe vers #menu → :target fait glisser le panneau */
   .burger { display: flex; }
   .nav-links {
     position: fixed; inset: var(--header-h) 0 auto 0;
-    flex-direction: column; gap: 0; padding: 1rem 5%;
+    flex-direction: column; gap: 0; padding: 1rem 5% 1.4rem;
     background: var(--bg); border-bottom: 1px solid var(--border);
     transform: translateY(-130%); transition: transform var(--transition);
-    box-shadow: var(--shadow);
+    box-shadow: var(--shadow); z-index: 99;
   }
-  .nav-links.open { transform: translateY(0); }
+  html:has(#menu:target) .nav-links { transform: translateY(0); }
   .nav-links li { border-bottom: 1px solid var(--border); }
   .nav-links li:last-child { border-bottom: none; }
   .nav-link { display: block; padding: 0.9rem 0; }
+  .menu-close-item { display: block; }
+  .menu-close { display: block; padding: 0.9rem 0; color: var(--primary); font-weight: 700; }
   .skills-grid, .projects-grid, .testimonials-grid, .services-grid, .form-row { grid-template-columns: 1fr; }
   .about-infos { grid-template-columns: 1fr; }
   .section { padding: 4rem 0; }
+  /* Le bouton retour en haut peut gêner sur petit écran : on le réduit */
+  .to-top { width: 42px; height: 42px; }
 }
 
 @media (max-width: 480px) {
